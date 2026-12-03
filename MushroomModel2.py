@@ -18,26 +18,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-'''
-#Constant, directory to the data itself. 
-DATA_DIR=Path(__file__).resolve().parent/"assets"/"data"
-RANDOM_STATE=42
 
-#Data Saving items for Model saving and evaluation resutls 
-MODEL_DIR = PROJECT_DIR / "models"
-EVALUATION_DIR = PROJECT_DIR / "evaluation"
-
-# Create directories if they do not already exist
-MODEL_DIR.mkdir(exist_ok=True)
-EVALUATION_DIR.mkdir(exist_ok=True)
-
-#Constants. Images are resized to make processing faster, and because MobileNetV2 often uses 224x224. 
-IMAGE_SIZE=(224,224)
-BATCH_SIZE=4
-
-# Maximum number of training epochs to keep computer running happy
-EPOCHS = 15
-'''
 # Changed path ways for the project 
 # Main directory where MushroomModel2.py is located
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -77,10 +58,10 @@ USE_AUGMENTATION = False
 # Set random seeds
 tf.keras.utils.set_random_seed(RANDOM_STATE)
 
-
 imagePaths=[]
 imageLabels=[]
 model = None
+
 #variables for training/testing data
 testDataset= None
 trainDataset = None
@@ -104,48 +85,6 @@ def screen():
     blankImage.save(blankBuffer, format="PNG")
     blankImageData = blankBuffer.getvalue()
 
-
-    '''
-    column = [
-        [
-            gui.Text("Setting up the model...\nThis could take a minute.", key="-SETUP_TEXT-")
-        ],
-        [
-            gui.Text("Image to scan: ", key="-INPUT_TEXT-", visible=False),
-            gui.Input(enable_events=True, key="-IMAGE_INPUT-", visible=False),
-            gui.FileBrowse(file_types=(("Image Files", "*.png;*.jpg;*.jpeg;*.gif"),),key="-FILE_BROWSE-",visible=False),
-        ],
-        [
-            gui.Image(size=(80,80), key="-IMAGE-"),
-        ],
-        [
-            gui.Text("",key="-IMAGE_TEXT-"),
-        ],
-        [
-            gui.Button("SCAN IMAGE", key="-SCAN_BUTTON-", visible=False),
-            gui.Button("TEST MODEL", key="-TEST_MODEL_BUTTON-", visible = False),
-            gui.Button("CLEAR IMAGE", key="-CLEAR_IMAGE-", visible = False)
-        ],
-        #Added in 
-        [
-            gui.Button("EVALUATE MODEL", key="-EVALUATE_MODEL-", visible = False),
-            gui.Button("CONFUSION MATRIX", key="-CONFUSION_MATRIX-", visible=False)
-        ],
-        [
-           gui.Button("TRAINING GRAPH", key="-TRAINING_GRAPHS-", visible=False),
-           gui.Button("EXIT",key="-EXIT-")
-        ],
-        [
-            gui.Multiline("", size=(65, 18), key="-TEST_RESULT_TEXT-", disabled=True)
-        ],
-        [
-            gui.Multiline("Upload an image to begin.", size=(55, 12), key="-IMAGE_TEXT-", disabled=True)
-        ],
-        [
-            gui.Text("", key="-TEST_RESULT_TEXT-")
-        ]
-    ]
-    '''
     #Fixed Layout Section 
     column = [
         [
@@ -168,7 +107,6 @@ def screen():
         ],
         [
             gui.Button( "SCAN IMAGE", key="-SCAN_BUTTON-", visible=False),
-            gui.Button("TEST MODEL",key="-TEST_MODEL_BUTTON-",visible=False),
             gui.Button("CLEAR IMAGE", key="-CLEAR_IMAGE-",visible=False)
         ],
         [
@@ -195,7 +133,7 @@ def screen():
 
         
     #Set up the model
-    print("WORKING ON SETUP")
+    print("WORKING ON SETUP") #Show message to user for loading 
 
     # Collect mushroom images and species names
     classNames = scrapeDatabase()
@@ -233,31 +171,18 @@ def screen():
     window.refresh()
 
     # Train the model and store training history
-    model, history = makeModel(
-        trainDataset,
-        classNames,
-        valDataset
-    )
+    model, history = makeModel(trainDataset, classNames, valDataset)
 
     # Save the trained model
-    saveModel(
-        model,
-        history,
-        classNames,
-        testPaths,
-        testLabels
-    )
+    saveModel(model,history,classNames,testPaths,testLabels)
 
     # Store evaluation results when available
     evaluationResults = None
-
-
 
     #Open up the UI to be used
     window["-SETUP_TEXT-"].update(visible=False)
     window["-INPUT_TEXT-"].update(visible=True)
     window["-IMAGE_INPUT-"].update(visible=True)
-    window["-TEST_MODEL_BUTTON-"].update(visible=True)
     window["-FILE_BROWSE-"].update(visible=True)
     window["-SCAN_BUTTON-"].update(visible=True) #Change was made here 
     
@@ -270,48 +195,12 @@ def screen():
     #GUI loop to render window
     while True:
         event, values = window.read()
-
-        '''
-        if event=="-TEST_MODEL_BUTTON-":
-            window["-TEST_RESULT_TEXT-"].update("Testing the model...")
-            testLoss,testAccuracy=model.evaluate(testDataset)
-            window["-TEST_RESULT_TEXT-"].update("Test Loss: "+ str(testLoss) + "\n"+"Test Accuracy: "+str(testAccuracy))
-        '''
-
-        '''
-        if event=="-IMAGE_INPUT-":
-            filename = values["-IMAGE_INPUT-"]
-            image = Image.open(filename)
-            image.thumbnail((400, 400))  # Caps max dimensions to 400x400
-            image_path = values["-IMAGE_INPUT-"]
-
-            # Convert image so it can be displayed
-            bio = io.BytesIO()
-            image.save(bio, format="PNG")
-            # Display the image, show SCAN btn
-            window["-IMAGE-"].update(data=bio.getvalue())
-            window["-IMAGE_TEXT-"].update("")
-            window["-SCAN_BUTTON-"].update(visible=True)
-        '''
-
-        '''
-        if event=="-SCAN_BUTTON-" and image_path:
-            #add in if no image is selected and display an error message here to be added
-            window["-SCAN_BUTTON-"].update(visible=False)
-            window["-IMAGE_TEXT-"].update("Running image through the model...")
-            converted_image = loadImage(image_path)[0]
-            #Make the converted image look like a batch of images so the model doesn't fuss
-            prediction = model.predict(tf.expand_dims(converted_image, axis=0))[0]
-            index = int(np.argmax(prediction))
-            name = classNames[index]
-            confidence = float(prediction[index])
-            window["-IMAGE_TEXT-"].update("Predicted class: "+name+"\n"+"Probability: "+str(confidence))
-        '''
+        
         #Close the program 
         if event == gui.WIN_CLOSED or event == "-EXIT-":
             break
         
-        # UPLOAD AN IMAGE
+        # Upload in an Image 
         elif event == "-IMAGE_INPUT-":
 
             filename = values["-IMAGE_INPUT-"]
@@ -359,19 +248,11 @@ def screen():
                 gui.popup_error( "Unable to open the selected image.",str(error))
                 window["-IMAGE_TEXT-"].update("Please select a valid image.")
 
-        # SCAN IMAGE OR TEST MODEL
-        elif event in (
-            "-SCAN_BUTTON-",
-            "-TEST_MODEL_BUTTON-"
-        ):
+        # Scan Image 
+        elif event == "-SCAN_BUTTON-":
             # Check whether an image is available
             if not image_path:
-                if event == "-TEST_MODEL_BUTTON-":
-                    message = ("Test model does not have ""an image available to test.")
-
-                else:
-                    message = ("No image is available to scan.")
-
+                message = "No image is available to scan."
                 gui.popup_error(message,"Please upload an image first.")
 
                 window["-IMAGE_TEXT-"].update(message)
@@ -381,9 +262,7 @@ def screen():
             if not os.path.isfile(image_path):
 
                 image_path = None
-
                 window["-IMAGE-"].update(data=blankImageData)
-
                 gui.popup_error("The selected image is no longer available.")
 
                 window["-IMAGE_TEXT-"].update("Please upload another image.")
@@ -400,13 +279,10 @@ def screen():
                 # Display and retain prediction results
                 window["-IMAGE_TEXT-"].update(resultsText)
 
-                # Do not hide the scan button
-                # Do not remove the uploaded image
-
             except Exception as error:
                 gui.popup_error("Image classification failed.",str(error))
 
-        # CLEAR IMAGE
+        # Clear Image
         elif event == "-CLEAR_IMAGE-":
             image_path = None
             window["-IMAGE_INPUT-"].update("")
@@ -414,7 +290,7 @@ def screen():
             window["-IMAGE_TEXT-"].update("Upload an image to begin.")
 
         
-        # EVALUATE MODEL
+        # Evluate Model
         elif event == "-EVALUATE_MODEL-":
             try:
                 window["-TEST_RESULT_TEXT-"].update("Evaluating the model...")
@@ -429,13 +305,11 @@ def screen():
 
             except Exception as error:
                 evaluationResults = None
-
                 gui.popup_error("Model evaluation failed.", str(error))
-
                 window["-TEST_RESULT_TEXT-"].update("Model evaluation failed.")
 
         
-        # CONFUSION MATRIX
+        # Confusion martix 
         elif event == "-CONFUSION_MATRIX-":
             # Evaluation must be completed first
             if evaluationResults is None:
@@ -450,7 +324,7 @@ def screen():
                 gui.popup_error("Unable to display confusion matrix.", str(error))
 
         
-        # TRAINING GRAPHS
+        # Training Graphs
         elif event == "-TRAINING_GRAPHS-":
             if history is None:
                 gui.popup_error("No training history is available.")
@@ -461,7 +335,6 @@ def screen():
                 displayTrainingGraphs(history)
 
             except Exception as error:
-
                 gui.popup_error(
                     "Unable to display training graphs.",
                     str(error)
@@ -470,30 +343,6 @@ def screen():
     # Close the GUI window
     window.close()
 
-'''
-def scrapeDatabase():
-    
-    #Goes through each directory in the folder and makes a list out of them. 
-    classNames=sorted(
-        directory.name
-        for directory in DATA_DIR.iterdir()
-        if directory.is_dir()
-    )
-    #Nested for loop, looks through each class, gets all the file paths lined out. 
-    #This could almost definitely be made way more efficient. 
-    for classIndex, className in enumerate(classNames):
-        classDirectory=DATA_DIR / className
-
-        for imagePath in classDirectory.iterdir():
-            #Only actually includes pngs, but I figure it's best to allow multiple options, in case additional files are added. 
-            if imagePath.suffix.lower()in{".png",".jpg",".jpeg",".bmp"}:
-                imagePaths.append(str(imagePath))
-                imageLabels.append(classIndex)
-
-    print("Image Count: ", len(imagePaths))
-    print("Class Count: ", len(classNames))
-    return classNames
-'''
 
 #Updated Version of function 
 # Helps to check if images are vaild and find duplicates and takes action. 
@@ -654,14 +503,7 @@ def splitDatabase(classNames):
         )
 
     # Return the paths and labels for all three datasets
-    return (
-        trainPaths,
-        valPaths,
-        testPaths,
-        trainLabels,
-        valLabels,
-        testLabels
-    )
+    return (trainPaths, valPaths, testPaths, trainLabels, valLabels, testLabels)
 
 
 #Loading in the image and making the size of the image readable/consisitent 
@@ -806,12 +648,9 @@ def evaluateModel(model, testDataset, classNames):
     classIDs = list(range(len(classNames)))
 
     # Calculate accuracy (overall model performance)
-    accuracy = accuracy_score(
-        actualLabels,
-        predictedLabels
-    )
+    accuracy = accuracy_score(actualLabels, predictedLabels)
 
-    # Calculate macro precision (How reliable a species prediction is)
+    # Calculate precision (How reliable a species prediction is)
     precision = precision_score(
         actualLabels,
         predictedLabels,
@@ -820,7 +659,7 @@ def evaluateModel(model, testDataset, classNames):
         zero_division=0
     )
 
-    # Calculate macro recall (How well model identifes a particular species)
+    # Calculate recall (How well model identifes a particular species)
     recall = recall_score(
         actualLabels,
         predictedLabels,
@@ -829,7 +668,7 @@ def evaluateModel(model, testDataset, classNames):
         zero_division=0
     )
 
-    # Calculate macro F1 score (balanced classifcation perfromance)
+    # Calculate F1 score (balanced classifcation perfromance)
     f1 = f1_score(
         actualLabels,
         predictedLabels,
@@ -934,7 +773,7 @@ def displayTrainingGraphs(history):
     epochs = range(1, len(historyData["accuracy"]) + 1)
 
     
-    # ACCURACY GRAPH
+    # Accuray Graph
     fig1, ax1 = plt.subplots(figsize=(8, 5))
 
     ax1.plot(epochs, historyData["accuracy"], label="Training Accuracy")
@@ -954,7 +793,7 @@ def displayTrainingGraphs(history):
     # Save accuracy graph
     fig1.savefig(EVALUATION_DIR / "model_accuracy.png", dpi=300, bbox_inches="tight")
 
-    # LOSS GRAPH
+    # loss Graph
     fig2, ax2 = plt.subplots(figsize=(8, 5))
 
     ax2.plot(epochs, historyData["loss"], label="Training Loss")
@@ -998,15 +837,12 @@ def predictMushroom(model, imagePath, classNames):
     prediction = model.predict(convertedImage, verbose=0)[0]
 
     # Get the three most likely species
-    topIndices = np.argsort(
-        prediction
-    )[::-1][:3]
+    topIndices = np.argsort(prediction)[::-1][:3]
 
     # Create the results message
     resultsText = (
         "MUSHROOM CLASSIFICATION RESULTS\n"
-        "================================\n\n"
-    )
+        "================================\n\n")
 
     # Display the top three predictions
     for rank, index in enumerate(topIndices,start=1):
@@ -1019,21 +855,10 @@ def predictMushroom(model, imagePath, classNames):
             f"Confidence: {confidence:.2%}\n\n"
         )
 
-    # Add a safety disclaimer
-    resultsText += (
-        "Text to be added to mushroom resutls fix this soon"
-    )
-    return resultsText
-
 
 #Model saving and loading 
 #This will save the trained model 
-def saveModel(
-        model,
-        history,
-        classNames,
-        testPaths,
-        testLabels):
+def saveModel(model, history, classNames, testPaths, testLabels):
 
     # Save the trained MobileNetV2 model
     model.save(MODEL_DIR / "mushroom_model.keras")
@@ -1086,9 +911,7 @@ def saveModel(
 # Good to have as don't want to load in trained model and evaluate it using images its trained on 
 def loadSavedModel():
     # Load the trained model
-    model = tf.keras.models.load_model(
-        MODEL_DIR / "mushroom_model.keras"
-    )
+    model = tf.keras.models.load_model( MODEL_DIR / "mushroom_model.keras")
 
     # Load mushroom species names
     with open(
@@ -1116,7 +939,6 @@ def loadSavedModel():
 
     # Reconstruct the testing image paths
     testPaths = [
-
         str(PROJECT_DIR / path)
         for path in testData["paths"]
     ]
@@ -1126,9 +948,7 @@ def loadSavedModel():
     # Verify that the testing files still exist
     for path in testPaths:
         if not Path(path).is_file():
-            raise FileNotFoundError(
-                f"Testing image is missing: {path}"
-            )
+            raise FileNotFoundError(f"Testing image is missing: {path}" )
 
     # Reconstruct the original testing dataset
     testDataset = makeDataset( testPaths, testLabels)
