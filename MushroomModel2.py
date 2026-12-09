@@ -814,8 +814,16 @@ def displayTrainingGraphs(history):
     # Accuray Graph create it size and items 
     fig1, ax1 = plt.subplots(figsize=(8, 5))
 
-    ax1.plot(epochs, historyData["accuracy"], label="Training Accuracy")
-    ax1.plot(epochs, historyData["val_accuracy"], label="Validation Accuracy")
+    #ax1.plot(epochs, historyData["accuracy"], label="Training Accuracy")
+    #ax1.plot(epochs, historyData["val_accuracy"], label="Validation Accuracy")
+
+    ax1.scatter(epochs, historyData["accuracy"], label="Training Accuracy", color="blue", s=80)
+    ax1.scatter(epochs, historyData["val_accuracy"], label="Validation Accuracy", color="orange", s=80)
+
+    ax1.set_xticks(list(epochs))
+
+    #Changes above here 
+
     ax1.set_title("MobileNetV2 Training and Validation Accuracy")
     ax1.set_xlabel("Epoch")
     ax1.set_ylabel("Accuracy")
@@ -831,8 +839,12 @@ def displayTrainingGraphs(history):
     # loss Graph
     fig2, ax2 = plt.subplots(figsize=(8, 5))
 
-    ax2.plot(epochs, historyData["loss"], label="Training Loss")
-    ax2.plot(epochs, historyData["val_loss"], label="Validation Loss")
+    #Changes here 
+    ax2.scatter(epochs, historyData["loss"], label="Training Loss", color="blue", s=80)
+    ax2.scatter(epochs, historyData["val_loss"], label="Validation Loss", color="orange", s=80)
+
+    ax2.set_xticks(list(epochs))
+    
     ax2.set_title("MobileNetV2 Training and Validation Loss")
 
     ax2.set_xlabel("Epoch")
